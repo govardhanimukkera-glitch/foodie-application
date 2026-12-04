@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fff8f0;
+}
+
+header {
+    background: #ff5722;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 30px;
+}
+
+.search {
+    text-align: center;
+    margin: 20px;
+}
+
+.search input {
+    padding: 12px;
+    width: 80%;
+    max-width: 400px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.food-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 3px 10px #ddd;
+    padding-bottom: 15px;
+}
+
+.food-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.food-card h3 {
+    margin: 12px;
+}
+
+.food-card p {
+    color: #ff5722;
+    font-weight: bold;
+    margin: 10px;
+}
+
+button {
+    background: #ff5722;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e64a19;
+}
+
+.cart {
+    background: white;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.cart h2 {
+    color: #ff5722;
+    margin-bottom: 15px;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 12px 0;
+    gap: 10px;
+}
+
+footer {
+    background: #333;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍔 Foodie</h1>
+    <p>Delicious Food Delivered To Your Door</p>
+</header>
+
+<div class="search">
+    <input type="text" id="search"
+    placeholder="Search your favourite food..."
+    oninput="searchFood()">
+</div>
+
+<div class="container" id="foodList"></div>
+
+<div class="cart">
+    <h2>🛒 Your Cart</h2>
+    <div id="cartItems">Your cart is empty.</div>
+    <h3 id="total">Total: ₹0</h3>
+    <br>
+    <button onclick="checkout()">Order Now</button>
+</div>
+
+<footer>
+    <p>© 2026 Foodie App | Made with ❤️</p>
+</footer>
+
+<script>
+const foods = [
+    {
+        name: "Pizza",
+        price: 199,
+        image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"
+    },
+    {
+        name: "Burger",
+        price: 99,
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"
+    },
+    {
+        name: "Biryani",
+        price: 180,
+        image: "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=500"
+    },
+    {
+        name: "Pasta",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500"
+    },
+    {
+        name: "Sandwich",
+        price: 80,
+        image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500"
+    },
+    {
+        name: "French Fries",
+        price: 70,
+        image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500"
+    }
+];
+
+let cart = {};
+
+function displayFoods(items) {
+    const foodList = document.getElementById("foodList");
+    foodList.innerHTML = "";
+
+    items.forEach(food => {
+        foodList.innerHTML += `
+        <div class="food-card">
+            <img src="${food.image}" alt="${food.name}">
+            <h3>${food.name}</h3>
+            <p>₹${food.price}</p>
+            <button onclick="addToCart('${food.name}')">
+                Add To Cart
+            </button>
+        </div>`;
+    });
+}
+
+function addToCart(name) {
+    cart[name] = (cart[name] || 0) + 1;
+    updateCart();
+}
+
+function updateCart() {
+    const cartItems = document.getElementById("cartItems");
+    let total = 0;
+    cartItems.innerHTML = "";
+
+    for (let name in cart) {
+        const food = foods.find(item => item.name === name);
+        const subtotal = food.price * cart[name];
+        total += subtotal;
+
+        cartItems.innerHTML += `
+        <div class="cart-item">
+            <span>${name} x ${cart[name]} - ₹${subtotal}</span>
+            <button onclick="removeItem('${name}')">Remove</button>
+        </div>`;
+    }
+
+    if (Object.keys(cart).length === 0) {
+        cartItems.innerHTML = "Your cart is empty.";
+    }
+
+    document.getElementById("total").innerText =
+        "Total: ₹" + total;
+}
+
+function removeItem(name) {
+    delete cart[name];
+    updateCart();
+}
+
+function searchFood() {
+    const value = document.getElementById("search")
+        .value.toLowerCase();
+
+    const filtered = foods.filter(food =>
+        food.name.toLowerCase().includes(value)
+    );
+
+    displayFoods(filtered);
+}
+
+function checkout() {
+    if (Object.keys(cart).length === 0) {
+        alert("Please add food to your cart!");
+        return;
+    }
+
+    alert("Your order has been placed successfully!");
+    cart = {};
+    updateCart();
+}
+
+displayFoods(foods);
+</script>
+
+</body>
+</html>
